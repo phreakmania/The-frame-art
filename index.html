@@ -120,7 +120,7 @@
           <button type="button" class="drop" id="drop" aria-describedby="file-note">
             <span class="upload-icon" aria-hidden="true">↑</span>
             <strong id="file-title">ZIP hier ablegen oder auswählen</strong>
-            <small id="file-description">Bis 200 MB pro Archiv</small>
+            <small id="file-description">Bis 500 MB pro Archiv</small>
           </button>
           <p class="file-note privacy" id="file-note">JPG, PNG und WebP · Unterordner bleiben erhalten</p>
         </section>
@@ -218,10 +218,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     const cancel = byId("cancel");
     const start = byId("start");
     const mb = 1_000_000;
-    const archiveLimit = 200 * mb;
-    const expandedLimit = 500 * mb;
+    const archiveLimit = 500 * mb;
+    const expandedLimit = 1000 * mb;
     const entryLimit = 40 * mb;
-    const outputLimit = 250 * mb;
+    const outputLimit = 500 * mb;
     const mimeTypes = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
     const modeHints = {
       fit: "Passt das ganze Bild proportional in die angegebenen Maße ein.",
@@ -255,13 +255,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
       clearResult();
       selectedFile = undefined;
       byId("file-title").textContent = "ZIP hier ablegen oder auswählen";
-      byId("file-description").textContent = "Bis 200 MB pro Archiv";
+      byId("file-description").textContent = "Bis 500 MB pro Archiv";
       start.disabled = true;
 
       if (!/\.zip$/i.test(file.name)) {
         report("Bitte wähle eine ZIP-Datei aus.", true);
       } else if (file.size > archiveLimit) {
-        report("Dieses ZIP ist größer als 200 MB. Teile es in kleinere Archive auf.", true);
+        report("Dieses ZIP ist größer als 500 MB. Teile es in kleinere Archive auf.", true);
       } else {
         selectedFile = file;
         byId("file-title").textContent = file.name;
@@ -469,13 +469,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             if (entry.encrypted) throw new Error("Datei ist passwortgeschützt.");
             if (entry.uncompressedSize > entryLimit) throw new Error("Datei ist entpackt größer als 40 MB.");
             if (expanded + entry.uncompressedSize > expandedLimit) {
-              throw new Error("Das Limit von 500 MB für entpackte Bilder ist erreicht.");
+              throw new Error("Das Limit von 1 GB für entpackte Bilder ist erreicht.");
             }
             expanded += entry.uncompressedSize;
             const input = await readImage(entry, mimeTypes[original], signal);
             resized = await resizeImage(input, options, extension, signal);
             if (output + resized.size > outputLimit) {
-              throw new Error("Das Größenlimit von 250 MB für die Ausgabebilder ist erreicht.");
+              throw new Error("Das Größenlimit von 500 MB für die Ausgabebilder ist erreicht.");
             }
           } catch (error) {
             signal.throwIfAborted();
